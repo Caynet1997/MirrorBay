@@ -1,0 +1,23 @@
+{
+  "ID": "8a7261b0b7b25968988f92f91545d52e",
+  "TypeName": "FlaxEditor.Content.Settings.GameSettings",
+  "EngineBuild": 7015,
+  "Data": {
+    "ProductName": "Mirror Bay",
+    "CompanyName": "Mirror Bay",
+    "FirstScene": "719d2c98547153ad904202c940d85623",
+    "NoSplashScreen": true,
+    "Audio": "5ecb874070d55950aea9ec2737f7d24f",
+    "GameCooking": "bab88688b70f53e8abf401ec2c74ea73",
+    "Graphics": "a7657367596d5b2eb356a4bb3aa13da6",
+    "Input": "085f25474f8d5894b5c61d2208795d53",
+    "LayersAndTags": "19212f19c2c15bb09a9230db1e62a9bc",
+    "Localization": "f6e53e8288225b17a104645b64b1f674",
+    "Navigation": "59e55aaab1aa5549a2bfde7d8a4ba315",
+    "Network": "6fe15b05d339569cb8853eb79f55e115",
+    "Physics": "c69d3b4af2ab52b8ab5c19c64e984226",
+    "Streaming": "d3dd96de512d54aaa8c45ca2b8ff32dc",
+    "Time": "376d9291abf55f999521bd98a0542290",
+    "WindowsPlatform": "27686189eee95ee88cb361a4e982364e"
+  }
+}

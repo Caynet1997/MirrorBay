@@ -1,0 +1,52 @@
+{
+  "ID": "19212f19c2c15bb09a9230db1e62a9bc",
+  "TypeName": "FlaxEditor.Content.Settings.LayersAndTagsSettings",
+  "EngineBuild": 7015,
+  "Data": {
+    "Tags": [],
+    "Layers": [
+      "Default",
+      "Submerged",
+      "Water",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "TerrainLayers": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+}

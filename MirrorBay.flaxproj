@@ -1,0 +1,27 @@
+{
+  "Name": "MirrorBay",
+  "Version": "1.0",
+  "Company": "Mirror Bay",
+  "Copyright": "",
+  "GameTarget": "GameTarget",
+  "EditorTarget": "GameEditorTarget",
+  "References": [
+    {
+      "Name": "$(EnginePath)/Flax.flaxproj"
+    }
+  ],
+  "DefaultScene": "719d2c98547153ad904202c940d85623",
+  "DefaultSceneSpawn": {
+    "Position": {
+      "X": 0,
+      "Y": 260,
+      "Z": -1770
+    },
+    "Direction": {
+      "X": 0,
+      "Y": -0.087156,
+      "Z": 0.996195
+    }
+  },
+  "MinEngineVersion": "1.13.7015"
+}

@@ -1,0 +1,38 @@
+{
+  "ID": "bab88688b70f53e8abf401ec2c74ea73",
+  "TypeName": "FlaxEditor.Content.Settings.BuildSettings",
+  "EngineBuild": 7015,
+  "Data": {
+    "MaxAssetsPerPackage": 4096,
+    "MaxPackageSizeMB": 1024,
+    "ContentKey": 0,
+    "ForDistribution": false,
+    "SkipPackaging": false,
+    "ShadersNoOptimize": false,
+    "ShadersGenerateDebugData": false,
+    "Presets": [
+      {
+        "Name": "Development",
+        "Targets": [
+          {
+            "Name": "Windows 64bit",
+            "Output": "Output\\Win64",
+            "Platform": 2,
+            "Mode": 1
+          }
+        ]
+      },
+      {
+        "Name": "Release",
+        "Targets": [
+          {
+            "Name": "Windows 64bit",
+            "Output": "Output\\Win64",
+            "Platform": 2,
+            "Mode": 0
+          }
+        ]
+      }
+    ]
+  }
+}

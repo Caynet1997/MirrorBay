@@ -1,0 +1,14 @@
+/Cache/
+/Binaries/
+/Output/
+/Logs/
+/.vs/
+/.vscode/
+*.sln*
+*.code-workspace
+*.csproj*
+*.Gen.cs
+/Source/Properties/
+omnisharp.json
+
+/Source/obj/
