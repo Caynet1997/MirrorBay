@@ -73,11 +73,36 @@
       "ParentID": "719d2c98547153ad904202c940d85623"
     },
     {
+      "ID": "833ecfdccdbe4f96b9b4cdef3d00379d",
+      "TypeName": "FlaxEngine.EmptyActor",
+      "Name": "Planar mirror",
+      "ParentID": "719d2c98547153ad904202c940d85623"
+    },
+    {
+      "ID": "36c48ef4394832ecf5d329435b6f1d2c",
+      "TypeName": "PlanarReflections.PlanarReflection",
+      "ParentID": "833ecfdccdbe4f96b9b4cdef3d00379d",
+      "V": {
+        "SourceCamera": "2218e92c10c152a28dd25e021bf71760"
+      }
+    },
+    {
+      "ID": "ad8999e83ffb59a523a0a8802efbe9b6",
+      "TypeName": "PlanarReflections.MirrorSurface",
+      "ParentID": "833ecfdccdbe4f96b9b4cdef3d00379d",
+      "V": {
+        "Capture": "36c48ef4394832ecf5d329435b6f1d2c",
+        "Tint": { "R": 0.58, "G": 0.81, "B": 0.91, "A": 1.0 },
+        "UseSingleTarget": false
+      }
+    },
+    {
       "ID": "15d45108144656ef8ff0ed91f16104d8",
       "TypeName": "MirrorBay.WaterSurface",
       "ParentID": "77bdb55a7816589580c5bcd1f51e4400",
+      "Enabled": false,
       "V": {
-        "Viewer": "2218e92c10c152a28dd25e021bf71760",
+        "Reflection": "36c48ef4394832ecf5d329435b6f1d2c",
         "Sun": "722555d845bd5fbf9621b47540d262d2",
         "WaterShader": "00000578720af6960000005700000072",
         "UseSingleTarget": false
@@ -86,9 +111,11 @@
     {
       "ID": "758acb5958725450b25e130fc4616c2f",
       "TypeName": "MirrorBay.BayDemo",
-      "ParentID": "77bdb55a7816589580c5bcd1f51e4400",
+      "ParentID": "833ecfdccdbe4f96b9b4cdef3d00379d",
       "V": {
         "Viewer": "2218e92c10c152a28dd25e021bf71760",
+        "Reflection": "36c48ef4394832ecf5d329435b6f1d2c",
+        "Surface": "ad8999e83ffb59a523a0a8802efbe9b6",
         "Water": "15d45108144656ef8ff0ed91f16104d8"
       }
     },

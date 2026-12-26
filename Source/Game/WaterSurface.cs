@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using FlaxEngine;
+using PlanarReflections;
 using Random = System.Random;
 
 namespace MirrorBay;
@@ -9,18 +10,13 @@ namespace MirrorBay;
 public class WaterSurface : PostProcessEffect
 {
     public Shader WaterShader;
-    public Camera Viewer;
+    public PlanarReflection Reflection;
     public DirectionalLight Sun;
-    public LayersMask ReflectionLayers = new LayersMask(uint.MaxValue);
-    [Limit(0.25f, 1f)] public float ReflectionScale = .75f;
-    public bool ReflectShadows = true;
     [Limit(0, .12f)] public float Wind = .025f;
     [Limit(0, 500)] public float RainPerSecond = 0;
     [Limit(2000, 20000)] public float SimulationSize = 6000;
     [Limit(10, 420)] public float WaveSpeed = 290;
-    public bool InspectMirror;
     public float LevelY => Actor.Position.Y;
-    internal PlanarMirror Mirror { get; private set; }
 
     // The shader uses one 16-byte record per impulse and nine float4 constants.
     [StructLayout(LayoutKind.Sequential)]
@@ -49,10 +45,8 @@ public class WaterSurface : PostProcessEffect
             Debug.LogError("Mirror Bay requires its water shader and a compute-capable GPU.");
             return;
         }
-        if (!Viewer) Viewer = Camera.MainCamera;
         Location = PostProcessEffectLocation.BeforePostProcessingPass;
         UseSingleTarget = false;
-        Mirror = new PlanarMirror();
         _current = Field(Grid);
         _next = Field(Grid);
         _surface = Field(Grid);
@@ -84,8 +78,6 @@ public class WaterSurface : PostProcessEffect
     public override void OnDisable()
     {
         MainRenderTask.Instance?.RemoveCustomPostFx(this);
-        Mirror?.Dispose();
-        Mirror = null;
         Destroy(ref _current);
         Destroy(ref _next);
         Destroy(ref _surface);
@@ -99,7 +91,6 @@ public class WaterSurface : PostProcessEffect
 
     public override void OnLateUpdate()
     {
-        Mirror?.Sync(Viewer, LevelY, ReflectionScale, ReflectionLayers, ReflectShadows);
         _accumulator = Mathf.Min(_accumulator + Time.DeltaTime, 4 * Tick);
         _rain += RainPerSecond * Time.DeltaTime;
         int drops = (int)_rain;
@@ -115,7 +106,7 @@ public class WaterSurface : PostProcessEffect
     /// <summary>Queue a world-space impulse. Positive speed pushes the center down.</summary>
     public void Splash(Vector3 position, float radius = 45, float speed = 240)
     {
-        if (_count == _impulses.Length) return;
+        if (!_current || _count == _impulses.Length) return;
         var local = (position - Actor.Position) / SimulationSize;
         if (Mathf.Abs(local.X) >= .5f || Mathf.Abs(local.Z) >= .5f) return;
         _impulses[_count++] = new Float4((local.X + .5f) * Grid, (local.Z + .5f) * Grid,
@@ -137,7 +128,7 @@ public class WaterSurface : PostProcessEffect
 
     public override bool CanRender()
     {
-        return base.CanRender() && WaterShader && WaterShader.IsLoaded && Mirror != null && Mirror.Ready;
+        return base.CanRender() && WaterShader && WaterShader.IsLoaded && Reflection && Reflection.IsReady;
     }
 
     private void Dispatch(GPUContext context, string kernel, GPUTexture dst, int size)
@@ -184,7 +175,7 @@ public class WaterSurface : PostProcessEffect
             Up = new Float4(iv.M21,iv.M22,iv.M23,1 / p.M22),
             Forward = new Float4(iv.M31,iv.M32,iv.M33,cells),
             ProjectionZ = new Float4(p.M33,p.M43,p.M31,p.M32),
-            Sun = new Float4(Sun ? (Float3)(-Sun.Transform.Forward) : Float3.Up, InspectMirror ? 1 : 0),
+            Sun = new Float4(Sun ? (Float3)(-Sun.Transform.Forward) : Float3.Up, 0),
             Weather = new Float4(Mathf.Saturate(RainPerSecond / 225f), output.Width, output.Height, 0)
         };
         var cb = gpu.GetCB(0);
@@ -223,7 +214,7 @@ public class WaterSurface : PostProcessEffect
         context.SetRenderTarget(output.View());
         context.BindSR(2, input);
         context.BindSR(3, renderContext.Buffers.DepthBuffer);
-        context.BindSR(4, Mirror.Color);
+        context.BindSR(4, Reflection.Texture);
         context.BindSR(5, _surface);
         context.SetState(_pipeline);
         context.DrawFullscreenTriangle();

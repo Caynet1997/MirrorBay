@@ -8,6 +8,9 @@
   "References": [
     {
       "Name": "$(EnginePath)/Flax.flaxproj"
+    },
+    {
+      "Name": "$(ProjectPath)/Plugins/PlanarReflections/PlanarReflections.flaxproj"
     }
   ],
   "DefaultScene": "719d2c98547153ad904202c940d85623",

@@ -10,7 +10,7 @@ META_CB_BEGIN(0, WaterData)
     float4 UpAxis;       // camera up, inverse projection Y scale
     float4 ForwardAxis;  // camera forward, inverse grid spacing
     float4 ProjectionZ;  // M33, M43, M31, M32
-    float4 Sun;          // direction to sun, reflection inspector
+    float4 Sun;          // direction to sun, unused
     float4 Weather;      // rain intensity, resolution xy, unused
 META_CB_END
 
@@ -168,8 +168,6 @@ float RainStreaks(float2 pixel, float scale, float fallSpeed)
 META_PS(true, FEATURE_LEVEL_SM5)
 float4 PS_Water(Quad_VS2PS input) : SV_Target
 {
-    if (Sun.w > 0.5)
-        return float4(sRGBToLinear(Mirror.SampleLevel(SamplerLinearClamp, input.TexCoord, 0).rgb), 1);
     float4 result = ShadeWater(input.TexCoord);
     if (Weather.x > 0)
     {
