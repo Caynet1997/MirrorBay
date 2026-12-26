@@ -11,6 +11,9 @@
     },
     {
       "Name": "$(ProjectPath)/Plugins/PlanarReflections/PlanarReflections.flaxproj"
+    },
+    {
+      "Name": "$(ProjectPath)/Plugins/InteractiveWater/InteractiveWater.flaxproj"
     }
   ],
   "DefaultScene": "719d2c98547153ad904202c940d85623",

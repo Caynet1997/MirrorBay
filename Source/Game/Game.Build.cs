@@ -20,5 +20,6 @@ public class Game : GameModule
         options.ScriptingAPI.IgnoreMissingDocumentationWarnings = true;
 
         options.PublicDependencies.Add("PlanarReflections");
+        options.PublicDependencies.Add("InteractiveWater");
     }
 }

@@ -1,5 +1,6 @@
 using FlaxEngine;
 using PlanarReflections;
+using InteractiveWater;
 
 namespace MirrorBay;
 
@@ -10,21 +11,26 @@ public partial class BayDemo : Script
     public MirrorSurface Surface;
     public Camera Viewer;
     public WaterSurface Water;
+    public WaterSimulation Waves;
+    public WaterInteractor[] Buoys;
     [Limit(1, 400)] public float RainRate = 270;
     [Limit(20, 1500)] public float MoveSpeed = 410;
     private Transform _home, _horizontal;
     private Float2 _originalSize;
     internal bool Vertical { get; private set; }
-    private float _pitch, _yaw, _trail;
+    private float _pitch, _yaw;
     private ReflectionOverlay _overlay;
 
     public override void OnEnable()
     {
         _overlay = new ReflectionOverlay(this);
+        if (Water) Water.ReflectionSource = () => Reflection ? Reflection.Texture : null;
     }
 
     public override void OnDisable()
     {
+        if (Water) Water.ReflectionSource = null;
+        EndStroke();
         _overlay?.Dispose();
         _overlay = null;
     }
@@ -63,10 +69,12 @@ public partial class BayDemo : Script
 
     private void Present(MirrorDisplay mode)
     {
-        if (Water)
+        EndStroke();
+        if (Water) Water.Enabled = false;
+        if (Waves)
         {
-            Water.RainPerSecond = 0;
-            Water.Enabled = false;
+            Waves.RainPerSecond = 0;
+            Waves.Enabled = false;
         }
         Surface.Display = mode;
         Surface.Enabled = true;
@@ -74,9 +82,10 @@ public partial class BayDemo : Script
 
     private void ShowWater()
     {
-        if (!Water || !Water.WaterShader || !GPUDevice.Instance.Limits.HasCompute) return;
+        if (!Water || !Waves || !GPUDevice.Instance.Limits.HasCompute) return;
         if (Vertical) SetVertical(false);
         Surface.Enabled = false;
+        Waves.Enabled = true;
         Water.Enabled = true;
     }
 
@@ -112,10 +121,10 @@ public partial class BayDemo : Script
             if (Water && Water.Enabled) Present(MirrorDisplay.Mirror);
             else ShowWater();
         }
-        if (Input.GetKeyDown(KeyboardKeys.R) && Water)
+        if (Input.GetKeyDown(KeyboardKeys.R) && Water && Waves)
         {
             ShowWater();
-            if (Water.Enabled) Water.RainPerSecond = Water.RainPerSecond > 0 ? 0 : RainRate;
+            if (Water.Enabled) Waves.RainPerSecond = Waves.RainPerSecond > 0 ? 0 : RainRate;
         }
         if (Input.GetKeyDown(KeyboardKeys.F)) ResetView();
         if (Input.GetMouseButton(MouseButton.Right))
@@ -134,16 +143,6 @@ public partial class BayDemo : Script
             Viewer.Position = next;
         }
 
-        _trail -= Time.DeltaTime;
-        if (Water && Water.Enabled && _trail <= 0 && Input.GetMouseButton(MouseButton.Left))
-        {
-            var ray = Viewer.ConvertMouseToRay(Input.MousePosition);
-            if (ray.Direction.Y < -.001f)
-            {
-                var p = ray.Position + ray.Direction * ((Water.LevelY - ray.Position.Y) / ray.Direction.Y);
-                Water.Splash(p, 56, 340);
-                _trail = .065f;
-            }
-        }
+        if (Water && Water.Enabled) UpdateWater();
     }
 }

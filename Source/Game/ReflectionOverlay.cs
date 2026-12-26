@@ -46,13 +46,25 @@ internal sealed class ReflectionOverlay : Control
         Render2D.FillRectangle(new Rectangle(0, 0, Width, Height), Ink);
         Render2D.FillRectangle(new Rectangle(0, 0, 3, Height), Accent);
         Render2D.DrawText(font, title, Accent, new Float2(12, 8));
+        if (!surface.Enabled && _demo.Waves)
+        {
+            bool raining = _demo.Waves.RainPerSecond > 0;
+            Render2D.DrawText(font, "Click / Drag", Color.White, new Float2(79, 8));
+            Render2D.DrawText(font, "Shift  Swell", Color.White, new Float2(171, 8));
+            Render2D.DrawText(font, "Space  Buoys", Color.White, new Float2(260, 8));
+            Render2D.DrawText(font, "R  Rain", raining ? Accent : Color.White, new Float2(361, 8));
+            Render2D.DrawText(font, "X  Calm", Color.White, new Float2(423, 8));
+            Render2D.DrawText(font, "P  Mirror", Color.White, new Float2(488, 8));
+            Render2D.DrawText(font, "F1  Hide", Color.White, new Float2(561, 8));
+            return;
+        }
         Render2D.DrawText(font, "Tab  Split", Color.White, new Float2(82, 8));
         Render2D.DrawText(font, "M  Camera", Color.White, new Float2(151, 8));
         Render2D.DrawText(font, _demo.Vertical ? "V  Lake" : "V  Wall", Color.White, new Float2(233, 8));
         Render2D.DrawText(font, "H  Shadows", capture.ReflectShadows ? Accent : Color.Orange, new Float2(294, 8));
         Render2D.DrawText(font, "K  Sky", capture.ReflectSky ? Accent : Color.Orange, new Float2(384, 8));
         Render2D.DrawText(font, "C  Clip", capture.ClipGeometry ? Accent : Color.Orange, new Float2(436, 8));
-        Render2D.DrawText(font, surface.Enabled ? "P  Water" : "P  Mirror", Color.White, new Float2(488, 8));
+        Render2D.DrawText(font, "P  Water", Color.White, new Float2(488, 8));
         Render2D.DrawText(font, "F1  Hide", Color.White, new Float2(561, 8));
     }
 }

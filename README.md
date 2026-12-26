@@ -4,7 +4,7 @@
 
 用 Flax 1.13.7015.2 打开 `MirrorBay.flaxproj`，加载 `Content/Bay.scene`，按 Play。默认展示清晰的水平镜面。按 **V** 查看竖直墙镜，按 **Tab** 对比合成前后的画面。编辑器场景视口直接显示原始几何体。
 
-核心功能位于 [PlanarReflections 插件](Plugins/PlanarReflections/README.md)。将其整个目录复制到另一个 Flax 项目即可按说明接入。海湾场景、按键、浮标及水波代码都留在宿主项目。
+核心功能位于 [PlanarReflections 插件](Plugins/PlanarReflections/README.md)。[InteractiveWater 插件](Plugins/InteractiveWater/README.md) 提供可选的水面模拟与显示。两个插件分别只引用引擎，可独立接入其他项目。海湾场景、镜头和输入代码保留在宿主。
 
 ## 验证反射
 
@@ -24,13 +24,26 @@
 
 - 场景中的 **Planar mirror** 使用 [PlanarReflection](Plugins/PlanarReflections/Source/PlanarReflections/PlanarReflection.cs) 生成反射纹理。[MirrorSurface](Plugins/PlanarReflections/Source/PlanarReflections/MirrorSurface.cs) 用深度测试合成镜面。默认按主画面宽高的 75% 捕获，只有一个额外的场景渲染任务。
 - [BayDemo](Source/Game/BayDemo.cs) 负责机位、模式和快捷键。[ReflectionOverlay](Source/Game/ReflectionOverlay.cs) 绘制提示。复用插件时无需携带它们。
-- **Water** 上的 [WaterSurface](Source/Game/WaterSurface.cs) 是可选的纹理使用示例。默认关闭，不分配高度场、计算着色器缓冲或浮力回读纹理。切换水面时复用同一个反射任务。
+- **Water** 上的 [WaterSimulation](Plugins/InteractiveWater/Source/InteractiveWater/WaterSimulation.cs) 负责 GPU 波场和可选的高度回读。[WaterSurface](Plugins/InteractiveWater/Source/InteractiveWater/WaterSurface.cs) 负责画面合成。两者默认关闭，进入水面模式后共用现有的反射纹理。
+- 三个浮标使用 [WaterInteractor](Plugins/InteractiveWater/Source/InteractiveWater/WaterInteractor.cs) 计算浮力、入水冲击和尾流。关闭水面时只保留静水位浮力和系泊力，不分配波场资源。
 
 ## 可选的交互水面
 
-按 **P** 在水平镜面和交互水面之间切换。水面模式下，鼠标左键点击或拖动制造波纹，空格抛起浮标，**R** 开关降雨。直接按 R 也会进入水面模式。离开水面模式会关闭降雨并释放模拟资源。
+按 **P** 进入水面模式。试着在灯塔倒影附近点击一次，沿水面拖出一条曲线，再拖动红色浮标并松手。浮标会受惯性和系泊力影响，回到原位的过程中产生尾流。
 
-水面采用 512 × 512 高度场，按 60 Hz 步进，通过主画面深度进行折射，物理脚本读取降采样水位。只支持水上透视相机和水平水面，要求 GPU 支持计算着色器。持续降雨可能引起模拟水位下偏，反射裁剪仍使用设定平面。
+| 操作 | 效果 |
+| --- | --- |
+| 左键点击 / 拖过水面 | 单次冲击 / 按距离连续生成波纹，按住不动不会重复施力 |
+| Shift + 点击或拖动 | 增大扰动半径和强度 |
+| 按住浮标拖动 | 通过水平弹簧力牵引浮标，松开后自由运动 |
+| 空格 | 抛起浮标，观察落水和回弹 |
+| R | 切换世界空间降雨。停雨后，空中的雨滴会继续落下约两秒 |
+| X | 停雨并清除局部扰动，保留背景长波。运动中的物体仍会产生新的波纹 |
+| P | 返回水平镜面，释放波场、冲击缓冲和回读资源 |
+
+水面使用 **24、64、128 米** 三层方形波场，按整格跟随相机。近处保留细小波纹，中远层传递范围更大的扰动。试着在浮标旁制造波纹，再用 **A / D** 横移观察。离开最外层后，物体继续随世界空间长波漂浮，局部冲击和尾流停止生成。按 **F** 返回初始机位。
+
+[宿主交互代码](Source/Game/BayDemo.Water.cs) 根据水高修正鼠标射线交点，不检查场景模型遮挡。水面要求水上透视相机和支持计算着色器的 GPU。反射裁剪仍使用静水位。默认 High 档的三级主纹理约占 54 MiB，可切换 Medium 或 Low 降低开销。参数和采样 API 见[水面接入说明](Plugins/InteractiveWater/README.md)。
 
 ## 构建与回归测试
 
@@ -41,6 +54,6 @@
 & '.\Output\Win64\Mirror Bay.exe' -windowed -d3d11 -mute -baycheck
 ```
 
-[测试代码](Source/Game/BayDemo.Checks.cs) 检查插件注册、无水波运行、投影和裁剪、天空及阴影开关、分辨率、平移、倾斜、竖直、背面和禁用后恢复。`-baycheck` 还验证水面共用反射纹理、高度回读及返回镜面。独立程序在 `Output/Win64/Checks` 中生成对照截图。请人工对比 Reflection、Unshadowed、NoSky 和 Unclipped，矩阵断言不能代替最终画面检查。
+[测试代码](Source/Game/BayDemo.Checks.cs) 检查插件注册、无水波运行、投影和裁剪、天空及阴影开关、分辨率、平移、倾斜、竖直、背面和禁用后恢复。`-baycheck` 还检查共用反射纹理、越界冲击、波高回读、重置、拖动采样、关闭显示时继续模拟、断开反射后的水面、三级波场与回读、相机跨格移动、粗层回填、远距离传送、区域外浮力和资源释放。相机移动检查会在测试模式下回读一次完整的可见波场，以核对冲击的世界位置。独立程序在 `Output/Win64/Checks` 中生成对照截图。请人工对比 Reflection、Unshadowed、NoSky 和 Unclipped。Rain 和 RainSide 记录横移前后的降雨，Wake 记录弧线拖动的尾流，OpenWater 记录远离海湾后的远景水面。检查雨丝是否被灯塔与栈桥遮挡、转弯处的水纹是否连续。
 
 已验证 Windows x64 / DirectX 11。使用 `Tools/Pack-PlanarReflections.ps1` 可单独生成 `Output/PlanarReflections.zip`，不包含演示资源或编译缓存。

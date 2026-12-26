@@ -97,14 +97,28 @@
       }
     },
     {
-      "ID": "15d45108144656ef8ff0ed91f16104d8",
-      "TypeName": "MirrorBay.WaterSurface",
+      "ID": "095ff51453d04a018ae8974bd3c745b3",
+      "TypeName": "InteractiveWater.WaterSimulation",
       "ParentID": "77bdb55a7816589580c5bcd1f51e4400",
       "Enabled": false,
       "V": {
-        "Reflection": "36c48ef4394832ecf5d329435b6f1d2c",
+        "Cascaded": true,
+        "SimulationSize": 2400,
+        "SwellHeight": 4.0,
+        "InfiniteBuoyancy": true,
+        "FollowCamera": true,
+        "SourceCamera": "2218e92c10c152a28dd25e021bf71760",
+        "Readback": true
+      }
+    },
+    {
+      "ID": "15d45108144656ef8ff0ed91f16104d8",
+      "TypeName": "InteractiveWater.WaterSurface",
+      "ParentID": "77bdb55a7816589580c5bcd1f51e4400",
+      "Enabled": false,
+      "V": {
+        "Simulation": "095ff51453d04a018ae8974bd3c745b3",
         "Sun": "722555d845bd5fbf9621b47540d262d2",
-        "WaterShader": "00000578720af6960000005700000072",
         "UseSingleTarget": false
       }
     },
@@ -116,7 +130,13 @@
         "Viewer": "2218e92c10c152a28dd25e021bf71760",
         "Reflection": "36c48ef4394832ecf5d329435b6f1d2c",
         "Surface": "ad8999e83ffb59a523a0a8802efbe9b6",
-        "Water": "15d45108144656ef8ff0ed91f16104d8"
+        "Water": "15d45108144656ef8ff0ed91f16104d8",
+        "Waves": "095ff51453d04a018ae8974bd3c745b3",
+        "Buoys": [
+          "7d3d4e06661454caa1a5a3537527c1dc",
+          "5dab01505da15f81827dbe9386683dad",
+          "d526104bdf475edeb278d65363fd1b72"
+        ]
       }
     },
     {
@@ -13550,10 +13570,13 @@
     },
     {
       "ID": "7d3d4e06661454caa1a5a3537527c1dc",
-      "TypeName": "MirrorBay.Buoy",
+      "TypeName": "InteractiveWater.WaterInteractor",
       "ParentID": "462a31b859a35fb5ad045da6f3a5cbf5",
       "V": {
-        "Water": "15d45108144656ef8ff0ed91f16104d8",
+        "Water": "095ff51453d04a018ae8974bd3c745b3",
+        "Buoyancy": true,
+        "FloatWhenDisabled": true,
+        "Mooring": 2,
         "Radius": 47
       }
     },
@@ -13696,10 +13719,13 @@
     },
     {
       "ID": "5dab01505da15f81827dbe9386683dad",
-      "TypeName": "MirrorBay.Buoy",
+      "TypeName": "InteractiveWater.WaterInteractor",
       "ParentID": "1b022d923d3c5380a62448bacd16e3a4",
       "V": {
-        "Water": "15d45108144656ef8ff0ed91f16104d8",
+        "Water": "095ff51453d04a018ae8974bd3c745b3",
+        "Buoyancy": true,
+        "FloatWhenDisabled": true,
+        "Mooring": 2,
         "Radius": 34
       }
     },
@@ -13842,10 +13868,13 @@
     },
     {
       "ID": "d526104bdf475edeb278d65363fd1b72",
-      "TypeName": "MirrorBay.Buoy",
+      "TypeName": "InteractiveWater.WaterInteractor",
       "ParentID": "1ce37f4115d85252b463a417cc37c0e0",
       "V": {
-        "Water": "15d45108144656ef8ff0ed91f16104d8",
+        "Water": "095ff51453d04a018ae8974bd3c745b3",
+        "Buoyancy": true,
+        "FloatWhenDisabled": true,
+        "Mooring": 2,
         "Radius": 45
       }
     },
